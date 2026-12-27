@@ -89,6 +89,7 @@ export function LoginForm() {
                 type="email"
                 required
                 value={email}
+                placeholder="Enter Email"
                 onChange={(e) => setEmail(e.target.value)}
                 className="w-full rounded-xl border border-slate-300 bg-white py-2.5 pr-4 pl-10 text-sm text-slate-900 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 dark:border-slate-700 dark:bg-slate-950 dark:text-white dark:focus:border-cyan-400"
               />
@@ -109,6 +110,7 @@ export function LoginForm() {
                 type="password"
                 required
                 value={password}
+                placeholder="Enter Password"
                 onChange={(e) => setPassword(e.target.value)}
                 className="w-full rounded-xl border border-slate-300 bg-white py-2.5 pr-4 pl-10 text-sm text-slate-900 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 dark:border-slate-700 dark:bg-slate-950 dark:text-white dark:focus:border-cyan-400"
               />

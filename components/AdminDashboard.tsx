@@ -52,9 +52,51 @@ const inputClass =
 const labelClass =
   "mb-1 block text-xs font-semibold tracking-wide text-slate-600 uppercase dark:text-slate-300";
 
+export function AdminDashboardSkeleton() {
+  return (
+    <section className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:py-10">
+      {/* Header Skeleton */}
+      <div className="mb-6 flex animate-pulse flex-col justify-between gap-4 rounded-3xl border border-slate-200/80 bg-white/85 p-5 shadow-lg backdrop-blur-xl sm:flex-row sm:items-center sm:p-6 dark:border-slate-800/80 dark:bg-slate-900/80">
+        <div className="space-y-2">
+          <div className="h-7 w-48 rounded-xl bg-slate-200 dark:bg-slate-800" />
+          <div className="h-4 w-72 max-w-full rounded-lg bg-slate-200 dark:bg-slate-800" />
+        </div>
+        <div className="h-10 w-full rounded-xl bg-slate-200 sm:w-36 dark:bg-slate-800" />
+      </div>
+
+      {/* Section Tabs Skeleton */}
+      <div className="mb-6 grid animate-pulse grid-cols-2 gap-2 rounded-2xl border border-slate-200/80 bg-white/80 p-2 backdrop-blur-xl sm:flex sm:flex-wrap dark:border-slate-800/80 dark:bg-slate-900/80">
+        <div className="h-9 w-full rounded-xl bg-slate-200 sm:w-36 dark:bg-slate-800" />
+        <div className="h-9 w-full rounded-xl bg-slate-200 sm:w-32 dark:bg-slate-800" />
+        <div className="h-9 w-full rounded-xl bg-slate-200 sm:w-32 dark:bg-slate-800" />
+        <div className="h-9 w-full rounded-xl bg-slate-200 sm:w-28 dark:bg-slate-800" />
+        <div className="h-9 w-full rounded-xl bg-slate-200 sm:w-24 dark:bg-slate-800" />
+        <div className="h-9 w-full rounded-xl bg-slate-200 sm:w-32 dark:bg-slate-800" />
+      </div>
+
+      {/* Editor Card Skeleton */}
+      <div className="animate-pulse space-y-6 rounded-3xl border border-slate-200/80 bg-white/85 p-4 shadow-xl backdrop-blur-xl sm:p-8 dark:border-slate-800/80 dark:bg-slate-900/80">
+        <div className="grid gap-4 sm:grid-cols-2">
+          {Array.from({ length: 6 }).map((_, idx) => (
+            <div key={idx} className="space-y-2">
+              <div className="h-3.5 w-24 rounded bg-slate-200 dark:bg-slate-800" />
+              <div className="h-10 w-full rounded-xl bg-slate-200 dark:bg-slate-800" />
+            </div>
+          ))}
+        </div>
+        <div className="space-y-2">
+          <div className="h-3.5 w-28 rounded bg-slate-200 dark:bg-slate-800" />
+          <div className="h-24 w-full rounded-xl bg-slate-200 dark:bg-slate-800" />
+        </div>
+      </div>
+    </section>
+  );
+}
+
 export function AdminDashboard() {
   const router = useRouter();
   const [authorized, setAuthorized] = useState<boolean | null>(null);
+  const [loadingData, setLoadingData] = useState(true);
   const [adminEmail, setAdminEmail] = useState("");
   const [data, setData] = useState<PortfolioData>(EMPTY_PORTFOLIO_DATA);
   const [activeSection, setActiveSection] = useState<AdminSection>("profile");
@@ -90,6 +132,8 @@ export function AdminDashboard() {
         }
       } catch {
         router.replace("/login");
+      } finally {
+        if (active) setLoadingData(false);
       }
     }
     init();
@@ -134,14 +178,8 @@ export function AdminDashboard() {
     }
   };
 
-  if (authorized === null) {
-    return (
-      <div className="mx-auto flex min-h-[calc(100vh-4.5rem)] max-w-6xl items-center justify-center px-4">
-        <p className="text-sm text-slate-500 dark:text-slate-400">
-          Verifying admin session...
-        </p>
-      </div>
-    );
+  if (authorized === null || loadingData) {
+    return <AdminDashboardSkeleton />;
   }
 
   return (
@@ -409,7 +447,6 @@ export function AdminDashboard() {
                   setData({
                     ...data,
                     qualifications: [
-                      ...data.qualifications,
                       {
                         id: `qual-${Date.now()}`,
                         degree: "",
@@ -418,6 +455,7 @@ export function AdminDashboard() {
                         grade: "",
                         description: "",
                       },
+                      ...data.qualifications,
                     ],
                   })
                 }
@@ -530,7 +568,6 @@ export function AdminDashboard() {
                   setData({
                     ...data,
                     experiences: [
-                      ...data.experiences,
                       {
                         id: `exp-${Date.now()}`,
                         role: "",
@@ -539,6 +576,7 @@ export function AdminDashboard() {
                         location: "",
                         description: "",
                       },
+                      ...data.experiences,
                     ],
                   })
                 }
@@ -715,7 +753,6 @@ export function AdminDashboard() {
                   setData({
                     ...data,
                     certifications: [
-                      ...data.certifications,
                       {
                         id: `cert-${Date.now()}`,
                         title: "",
@@ -723,6 +760,7 @@ export function AdminDashboard() {
                         date: "",
                         credentialUrl: "",
                       },
+                      ...data.certifications,
                     ],
                   })
                 }

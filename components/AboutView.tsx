@@ -19,6 +19,14 @@ import { SocialLinks } from "./SocialLinks";
 
 type TabKey = "qualification" | "experience" | "skills" | "certification";
 
+function sortNewestFirst<T extends { id: string }>(items: T[]): T[] {
+  return [...items].sort((a, b) => {
+    const numA = Number(a.id.match(/(\d+)$/)?.[1] ?? 0);
+    const numB = Number(b.id.match(/(\d+)$/)?.[1] ?? 0);
+    return numB - numA;
+  });
+}
+
 const TABS: { key: TabKey; label: string; icon: React.ReactNode }[] = [
   {
     key: "qualification",
@@ -67,10 +75,58 @@ export function AboutView() {
 
   if (loading) {
     return (
-      <section className="mx-auto max-w-6xl animate-pulse px-4 py-8 sm:px-6 lg:py-14">
-        <div className="h-72 rounded-3xl bg-slate-200/80 dark:bg-slate-900/75" />
-        <div className="mt-8 h-14 rounded-2xl bg-slate-200/80 dark:bg-slate-900/75" />
-        <div className="mt-6 h-56 rounded-3xl bg-slate-200/80 dark:bg-slate-900/75" />
+      <section className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:py-14">
+        {/* Top Profile Card Skeleton */}
+        <div className="animate-pulse rounded-3xl border border-slate-200/80 bg-white/85 p-5 shadow-xl shadow-slate-200/50 backdrop-blur-xl sm:p-8 dark:border-slate-800/80 dark:bg-slate-900/80 dark:shadow-none">
+          <div className="grid items-center gap-6 md:grid-cols-12 md:gap-8">
+            <div className="flex justify-center md:col-span-4">
+              <div className="h-44 w-44 rounded-3xl bg-slate-200 sm:h-56 sm:w-56 md:h-64 md:w-64 dark:bg-slate-800" />
+            </div>
+            <div className="space-y-5 md:col-span-8">
+              <div className="flex flex-col items-center justify-between gap-4 sm:flex-row">
+                <div className="space-y-2">
+                  <div className="mx-auto h-4 w-24 rounded-full bg-slate-200 sm:mx-0 dark:bg-slate-800" />
+                  <div className="mx-auto h-9 w-56 rounded-xl bg-slate-200 sm:mx-0 dark:bg-slate-800" />
+                </div>
+                <div className="h-10 w-full rounded-xl bg-slate-200 sm:w-44 dark:bg-slate-800" />
+              </div>
+              <div className="space-y-2.5">
+                <div className="h-4 w-full rounded-lg bg-slate-200 dark:bg-slate-800" />
+                <div className="h-4 w-11/12 rounded-lg bg-slate-200 dark:bg-slate-800" />
+                <div className="h-4 w-3/4 rounded-lg bg-slate-200 dark:bg-slate-800" />
+              </div>
+              <div className="grid gap-3 pt-1 sm:grid-cols-2 lg:grid-cols-3">
+                <div className="h-11 rounded-xl bg-slate-200 dark:bg-slate-800" />
+                <div className="h-11 rounded-xl bg-slate-200 dark:bg-slate-800" />
+                <div className="h-11 rounded-xl bg-slate-200 sm:col-span-2 lg:col-span-1 dark:bg-slate-800" />
+              </div>
+              <div className="flex justify-center gap-3 md:justify-start">
+                <div className="h-11 w-11 rounded-xl bg-slate-200 dark:bg-slate-800" />
+                <div className="h-11 w-11 rounded-xl bg-slate-200 dark:bg-slate-800" />
+                <div className="h-11 w-11 rounded-xl bg-slate-200 dark:bg-slate-800" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Tabs Skeleton */}
+        <div className="mt-8 animate-pulse">
+          <div className="grid grid-cols-2 gap-2 rounded-2xl border border-slate-200/80 bg-white/75 p-2 backdrop-blur-xl sm:flex sm:flex-wrap dark:border-slate-800/80 dark:bg-slate-900/75">
+            <div className="h-10 w-full rounded-xl bg-slate-200 sm:w-32 dark:bg-slate-800" />
+            <div className="h-10 w-full rounded-xl bg-slate-200 sm:w-32 dark:bg-slate-800" />
+            <div className="h-10 w-full rounded-xl bg-slate-200 sm:w-24 dark:bg-slate-800" />
+            <div className="h-10 w-full rounded-xl bg-slate-200 sm:w-32 dark:bg-slate-800" />
+          </div>
+
+          {/* Tab Content Skeleton */}
+          <div className="mt-6 rounded-3xl border border-slate-200/80 bg-white/80 p-5 shadow-lg backdrop-blur-xl sm:p-8 dark:border-slate-800/80 dark:bg-slate-900/75">
+            <div className="h-7 w-40 rounded-lg bg-slate-200 dark:bg-slate-800" />
+            <div className="mt-5 grid gap-4 md:grid-cols-2">
+              <div className="h-32 rounded-2xl bg-slate-200 dark:bg-slate-800" />
+              <div className="h-32 rounded-2xl bg-slate-200 dark:bg-slate-800" />
+            </div>
+          </div>
+        </div>
       </section>
     );
   }
@@ -217,16 +273,16 @@ export function AboutView() {
                 </p>
               ) : (
                 <div className="grid gap-4 md:grid-cols-2">
-                  {data.qualifications.map((item) => (
+                  {sortNewestFirst(data.qualifications).map((item) => (
                     <div
                       key={item.id}
                       className="rounded-2xl border border-slate-200/80 bg-slate-50/80 p-5 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-indigo-400 hover:shadow-md dark:border-slate-800 dark:bg-slate-950/60"
                     >
-                      <div className="flex flex-wrap items-start justify-between gap-2">
+                      <div className="flex flex-col items-start gap-2 sm:flex-row sm:items-start sm:justify-between">
                         <h3 className="font-bold text-slate-900 dark:text-white">
                           {item.degree}
                         </h3>
-                        <span className="rounded-full bg-indigo-100 px-2.5 py-0.5 text-xs font-semibold text-indigo-700 dark:bg-cyan-500/15 dark:text-cyan-300">
+                        <span className="shrink-0 rounded-full bg-indigo-100 px-2.5 py-0.5 text-xs font-semibold text-indigo-700 dark:bg-cyan-500/15 dark:text-cyan-300">
                           {item.period}
                         </span>
                       </div>
@@ -261,7 +317,7 @@ export function AboutView() {
                 </p>
               ) : (
                 <div className="relative space-y-5 border-l-2 border-indigo-200 pl-5 dark:border-cyan-500/30">
-                  {data.experiences.map((item) => (
+                  {sortNewestFirst(data.experiences).map((item) => (
                     <div
                       key={item.id}
                       className="relative rounded-2xl border border-slate-200/80 bg-slate-50/70 p-5 transition hover:border-indigo-400 dark:border-slate-800 dark:bg-slate-950/60"
@@ -328,7 +384,7 @@ export function AboutView() {
                 </p>
               ) : (
                 <div className="grid gap-4 md:grid-cols-2">
-                  {data.certifications.map((cert) => (
+                  {sortNewestFirst(data.certifications).map((cert) => (
                     <div
                       key={cert.id}
                       className="flex flex-col justify-between rounded-2xl border border-slate-200/80 bg-slate-50/80 p-5 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-indigo-400 hover:shadow-md dark:border-slate-800 dark:bg-slate-950/60"
