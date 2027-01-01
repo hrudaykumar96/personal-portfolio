@@ -26,7 +26,7 @@ const CONTENT_W = PAGE_W - MARGIN_X * 2;
 
 // Consistent vertical spacing throughout the resume.
 const SECTION_GAP = 18;
-const ENTRY_GAP = 12;
+const ENTRY_GAP = 5;
 
 const NAVY: Rgb = [21 / 255, 50 / 255, 79 / 255];
 const BLUE: Rgb = [23 / 255, 103 / 255, 168 / 255];
