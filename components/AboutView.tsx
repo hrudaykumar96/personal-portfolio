@@ -83,10 +83,10 @@ export function AboutView() {
               <div className="h-44 w-44 rounded-3xl bg-slate-200 sm:h-56 sm:w-56 lg:h-64 lg:w-64 dark:bg-slate-800" />
             </div>
             <div className="space-y-5 lg:col-span-8">
-              <div className="flex flex-col items-center justify-between gap-4 sm:flex-row">
+              <div className="flex flex-col items-center justify-between gap-4 lg:flex-row">
                 <div className="space-y-2">
-                  <div className="mx-auto h-4 w-24 rounded-full bg-slate-200 sm:mx-0 dark:bg-slate-800" />
-                  <div className="mx-auto h-9 w-56 rounded-xl bg-slate-200 sm:mx-0 dark:bg-slate-800" />
+                  <div className="mx-auto h-4 w-24 rounded-full bg-slate-200 lg:mx-0 dark:bg-slate-800" />
+                  <div className="mx-auto h-9 w-56 rounded-xl bg-slate-200 lg:mx-0 dark:bg-slate-800" />
                 </div>
                 <div className="h-10 w-full rounded-xl bg-slate-200 sm:w-44 dark:bg-slate-800" />
               </div>
@@ -163,7 +163,7 @@ export function AboutView() {
 
           {/* Fixed About Info */}
           <div className="min-w-0 space-y-5 text-center lg:col-span-8 lg:text-left">
-            <div className="flex flex-col items-center justify-between gap-4 sm:flex-row sm:items-center">
+            <div className="flex flex-col items-center justify-between gap-4 lg:flex-row lg:items-center">
               <div className="min-w-0">
                 <div className="inline-flex items-center gap-1.5 text-xs font-semibold tracking-wider text-indigo-600 uppercase dark:text-cyan-400">
                   <User className="h-3.5 w-3.5" />
@@ -245,7 +245,7 @@ export function AboutView() {
         <div
           role="tablist"
           aria-label="Portfolio details"
-          className="grid grid-cols-2 gap-2 rounded-2xl border border-slate-200/80 bg-white/75 p-2 backdrop-blur-xl sm:flex sm:flex-wrap dark:border-slate-800/80 dark:bg-slate-900/75"
+          className="grid grid-cols-2 gap-2 rounded-2xl border border-slate-200/80 bg-white/75 p-2 backdrop-blur-xl sm:flex sm:flex-wrap sm:justify-center lg:justify-start dark:border-slate-800/80 dark:bg-slate-900/75"
         >
           {TABS.map((tab) => {
             const selected = activeTab === tab.key;
@@ -285,10 +285,10 @@ export function AboutView() {
                   {sortNewestFirst(data.qualifications).map((item) => (
                     <div
                       key={item.id}
-                      className="rounded-2xl border border-slate-200/80 bg-slate-50/80 p-5 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-indigo-400 hover:shadow-md dark:border-slate-800 dark:bg-slate-950/60"
+                      className="min-w-0 rounded-2xl border border-slate-200/80 bg-slate-50/80 p-5 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-indigo-400 hover:shadow-md dark:border-slate-800 dark:bg-slate-950/60"
                     >
                       <div className="flex flex-col items-start gap-2 sm:flex-row sm:items-start sm:justify-between">
-                        <h3 className="font-bold text-slate-900 dark:text-white">
+                        <h3 className="min-w-0 break-words font-bold text-slate-900 dark:text-white">
                           {item.degree}
                         </h3>
                         <span className="shrink-0 rounded-full bg-indigo-100 px-2.5 py-0.5 text-xs font-semibold text-indigo-700 dark:bg-cyan-500/15 dark:text-cyan-300">
@@ -399,11 +399,11 @@ export function AboutView() {
                       className="flex flex-col justify-between rounded-2xl border border-slate-200/80 bg-slate-50/80 p-5 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-indigo-400 hover:shadow-md dark:border-slate-800 dark:bg-slate-950/60"
                     >
                       <div>
-                        <div className="flex items-start justify-between gap-2">
-                          <h3 className="font-bold text-slate-900 dark:text-white">
+                        <div className="flex flex-col items-start gap-2 sm:flex-row sm:items-start sm:justify-between">
+                          <h3 className="min-w-0 break-words font-bold text-slate-900 dark:text-white">
                             {cert.title}
                           </h3>
-                          <span className="rounded-full bg-indigo-100 px-2.5 py-0.5 text-xs font-semibold text-indigo-700 dark:bg-cyan-500/15 dark:text-cyan-300">
+                          <span className="shrink-0 rounded-full bg-indigo-100 px-2.5 py-0.5 text-xs font-semibold text-indigo-700 dark:bg-cyan-500/15 dark:text-cyan-300">
                             {cert.date}
                           </span>
                         </div>
