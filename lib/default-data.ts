@@ -11,7 +11,6 @@ export const EMPTY_PORTFOLIO_DATA: PortfolioData = {
   location: "",
   gender: "",
   profileImageUrl: "",
-  resumeUrl: "",
   socialLinks: {
     facebook: "",
     instagram: "",

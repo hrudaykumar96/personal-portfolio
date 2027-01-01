@@ -312,16 +312,6 @@ export function AdminDashboard() {
                   <option value="Prefer not to say">Prefer not to say</option>
                 </select>
               </div>
-              <div>
-                <label className={labelClass}>Resume URL</label>
-                <input
-                  className={inputClass}
-                  value={data.resumeUrl}
-                  onChange={(e) =>
-                    setData({ ...data, resumeUrl: e.target.value })
-                  }
-                />
-              </div>
             </div>
 
             <div className="grid items-center gap-4 sm:grid-cols-12">
@@ -469,7 +459,6 @@ export function AdminDashboard() {
                         institution: "",
                         period: "",
                         grade: "",
-                        description: "",
                       },
                       ...data.qualifications,
                     ],
@@ -553,19 +542,6 @@ export function AdminDashboard() {
                       }}
                     />
                   </div>
-                </div>
-                <div>
-                  <label className={labelClass}>Description</label>
-                  <textarea
-                    rows={2}
-                    className={inputClass}
-                    value={item.description ?? ""}
-                    onChange={(e) => {
-                      const next = [...data.qualifications];
-                      next[idx] = { ...item, description: e.target.value };
-                      setData({ ...data, qualifications: next });
-                    }}
-                  />
                 </div>
               </div>
             ))}
@@ -676,9 +652,12 @@ export function AdminDashboard() {
                   </div>
                 </div>
                 <div>
-                  <label className={labelClass}>Description</label>
+                  <label className={labelClass}>
+                    Experience Points (one bullet point per line)
+                  </label>
                   <textarea
-                    rows={2}
+                    rows={4}
+                    placeholder={"Built REST APIs using Node.js and Express\nImproved page load performance by 30%"}
                     className={inputClass}
                     value={item.description}
                     onChange={(e) => {
@@ -720,40 +699,43 @@ export function AdminDashboard() {
               </button>
             </div>
 
-            {data.skills.map((item, idx) => (
-              <div
-                key={item.id}
-                className="grid items-end gap-3 rounded-2xl border border-slate-200 p-4 sm:grid-cols-12 dark:border-slate-800"
-              >
-                <div className="sm:col-span-11">
-                  <label className={labelClass}>Skill Name</label>
-                  <input
-                    className={inputClass}
-                    value={item.name}
-                    onChange={(e) => {
-                      const next = [...data.skills];
-                      next[idx] = { ...item, name: e.target.value };
-                      setData({ ...data, skills: next });
-                    }}
-                  />
+            {[...data.skills].reverse().map((item, revIdx) => {
+              const idx = data.skills.length - 1 - revIdx;
+              return (
+                <div
+                  key={item.id}
+                  className="grid items-end gap-3 rounded-2xl border border-slate-200 p-4 sm:grid-cols-12 dark:border-slate-800"
+                >
+                  <div className="sm:col-span-11">
+                    <label className={labelClass}>Skill Name</label>
+                    <input
+                      className={inputClass}
+                      value={item.name}
+                      onChange={(e) => {
+                        const next = [...data.skills];
+                        next[idx] = { ...item, name: e.target.value };
+                        setData({ ...data, skills: next });
+                      }}
+                    />
+                  </div>
+                  <div className="flex justify-end sm:col-span-1">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setData({
+                          ...data,
+                          skills: data.skills.filter((_, i) => i !== idx),
+                        })
+                      }
+                      className="rounded-lg p-2 text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40"
+                      aria-label="Remove skill"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </button>
+                  </div>
                 </div>
-                <div className="flex justify-end sm:col-span-1">
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setData({
-                        ...data,
-                        skills: data.skills.filter((_, i) => i !== idx),
-                      })
-                    }
-                    className="rounded-lg p-2 text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40"
-                    aria-label="Remove skill"
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </button>
-                </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         )}
 

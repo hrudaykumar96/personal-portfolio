@@ -51,7 +51,6 @@ export async function PUT(request: NextRequest) {
       location: (body.location ?? "").trim(),
       gender: (body.gender ?? "").trim(),
       profileImageUrl: (body.profileImageUrl ?? "").trim(),
-      resumeUrl: (body.resumeUrl ?? "").trim(),
       socialLinks: {
         facebook: (body.socialLinks?.facebook ?? "").trim(),
         instagram: (body.socialLinks?.instagram ?? "").trim(),

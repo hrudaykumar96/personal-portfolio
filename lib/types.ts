@@ -13,7 +13,6 @@ export interface QualificationItem {
   institution: string;
   period: string;
   grade?: string;
-  description?: string;
 }
 
 export interface ExperienceItem {
@@ -49,7 +48,6 @@ export interface PortfolioData {
   location: string;
   gender: string;
   profileImageUrl: string;
-  resumeUrl: string;
   socialLinks: SocialLinks;
   qualifications: QualificationItem[];
   experiences: ExperienceItem[];

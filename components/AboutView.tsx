@@ -14,6 +14,10 @@ import {
   User,
 } from "lucide-react";
 import { EMPTY_PORTFOLIO_DATA } from "@/lib/default-data";
+import {
+  generateResumePdf,
+  splitExperienceBullets,
+} from "@/lib/generate-resume-pdf";
 import type { PortfolioData } from "@/lib/types";
 import { SocialLinks } from "./SocialLinks";
 
@@ -174,17 +178,15 @@ export function AboutView() {
                 </h1>
               </div>
 
-              {data.resumeUrl && (
-                <a
-                  href={data.resumeUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  download
+              {data.name && (
+                <button
+                  type="button"
+                  onClick={() => generateResumePdf(data)}
                   className="inline-flex w-full shrink-0 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-cyan-500 px-5 py-2.5 text-sm font-semibold text-white shadow-md shadow-indigo-500/25 transition hover:scale-[1.02] sm:w-auto"
                 >
                   <Download className="h-4 w-4" />
                   <span>Download Resume</span>
-                </a>
+                </button>
               )}
             </div>
 
@@ -303,11 +305,6 @@ export function AboutView() {
                           Grade: {item.grade}
                         </p>
                       )}
-                      {item.description && (
-                        <p className="mt-2.5 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-                          {item.description}
-                        </p>
-                      )}
                     </div>
                   ))}
                 </div>
@@ -349,9 +346,17 @@ export function AboutView() {
                           {item.period}
                         </span>
                       </div>
-                      <p className="mt-3 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-                        {item.description}
-                      </p>
+                      {(() => {
+                        const bullets = splitExperienceBullets(item.description);
+                        if (bullets.length === 0) return null;
+                        return (
+                          <ul className="mt-3 list-disc space-y-1.5 pl-5 text-sm leading-relaxed text-slate-600 marker:text-indigo-500 dark:text-slate-300 dark:marker:text-cyan-400">
+                            {bullets.map((point, bIdx) => (
+                              <li key={bIdx}>{point}</li>
+                            ))}
+                          </ul>
+                        );
+                      })()}
                     </div>
                   ))}
                 </div>

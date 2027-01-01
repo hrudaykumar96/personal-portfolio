@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ArrowRight, Download, Mail, MapPin, Phone } from "lucide-react";
 import { EMPTY_PORTFOLIO_DATA } from "@/lib/default-data";
+import { generateResumePdf } from "@/lib/generate-resume-pdf";
 import type { PortfolioData } from "@/lib/types";
 import { SocialLinks } from "./SocialLinks";
 import { TypewriterRoles } from "./TypewriterRoles";
@@ -118,17 +119,15 @@ export function HomeView() {
               <ArrowRight className="h-4 w-4" />
             </Link>
 
-            {data.resumeUrl && (
-              <a
-                href={data.resumeUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                download
+            {data.name && (
+              <button
+                type="button"
+                onClick={() => generateResumePdf(data)}
                 className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white/80 px-6 py-3 text-sm font-semibold text-slate-800 shadow-sm backdrop-blur transition hover:border-indigo-500 hover:text-indigo-600 dark:border-slate-700 dark:bg-slate-900/80 dark:text-slate-100 dark:hover:border-cyan-400 dark:hover:text-cyan-400"
               >
                 <Download className="h-4 w-4" />
                 <span>Download Resume</span>
-              </a>
+              </button>
             )}
           </div>
 

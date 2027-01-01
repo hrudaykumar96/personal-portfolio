@@ -110,12 +110,11 @@ export async function POST(request: NextRequest) {
         location: data.location,
       },
       socialLinks: data.socialLinks,
-      qualifications: data.qualifications.map(({ degree, institution, period, grade, description }) => ({
+      qualifications: data.qualifications.map(({ degree, institution, period, grade }) => ({
         degree,
         institution,
         period,
         grade: grade || undefined,
-        description: description || undefined,
       })),
       experiences: data.experiences.map(({ role, company, period, location, description }) => ({
         role,
