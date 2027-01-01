@@ -99,6 +99,7 @@ export async function POST(request: NextRequest) {
     const { data } = await getPortfolioData();
     const portfolioPayload = {
       name: data.name,
+      gender: data.gender || undefined,
       taglinePrefix: data.taglinePrefix,
       roles: data.roles,
       headline: data.headline,
