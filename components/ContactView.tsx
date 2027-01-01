@@ -1,20 +1,15 @@
 "use client";
 
-import { FormEvent, useEffect, useState } from "react";
+import { FormEvent, useState } from "react";
 import {
   CheckCircle2,
   Loader2,
   Mail,
-  MapPin,
   MessageSquare,
-  Phone,
   Send,
   Tag,
   User,
 } from "lucide-react";
-import { EMPTY_PORTFOLIO_DATA } from "@/lib/default-data";
-import type { PortfolioData } from "@/lib/types";
-import { SocialLinks } from "./SocialLinks";
 
 const inputClass =
   "w-full rounded-xl border border-slate-300 bg-white/90 py-2.5 pr-4 text-base text-slate-900 placeholder:text-slate-400 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 sm:text-sm dark:border-slate-700 dark:bg-slate-950/90 dark:text-white dark:placeholder:text-slate-500 dark:focus:border-cyan-400 dark:focus:ring-cyan-400/20";
@@ -23,8 +18,6 @@ const labelClass =
   "mb-1.5 block text-xs font-semibold tracking-wide text-slate-600 uppercase dark:text-slate-300";
 
 export function ContactView() {
-  const [data, setData] = useState<PortfolioData>(EMPTY_PORTFOLIO_DATA);
-  const [loadingInfo, setLoadingInfo] = useState(true);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [subject, setSubject] = useState("");
@@ -34,29 +27,6 @@ export function ContactView() {
     type: "success" | "error";
     message: string;
   } | null>(null);
-
-  useEffect(() => {
-    let active = true;
-    fetch("/api/portfolio", { cache: "no-store" })
-      .then((res) => res.json())
-      .then((res: { data?: PortfolioData }) => {
-        if (active && res.data) {
-          setData(res.data);
-        }
-      })
-      .catch(() => {})
-      .finally(() => {
-        if (active) setLoadingInfo(false);
-      });
-    return () => {
-      active = false;
-    };
-  }, []);
-
-  const hasContactInfo = Boolean(data.email || data.mobile || data.location);
-  const hasSocialLinks = Object.values(data.socialLinks).some((url) =>
-    Boolean(url?.trim())
-  );
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -240,66 +210,6 @@ export function ContactView() {
               )}
             </button>
           </form>
-
-          {(loadingInfo || hasContactInfo || hasSocialLinks) && (
-            <div className="mt-6 space-y-4 border-t border-slate-200/80 pt-5 dark:border-slate-800/80">
-              {loadingInfo ? (
-                <div
-                  aria-label="Loading contact information"
-                  className="animate-pulse space-y-4"
-                >
-                  <div className="flex flex-wrap items-center justify-center gap-2.5">
-                    <div className="h-8 w-44 rounded-xl bg-slate-200 dark:bg-slate-800" />
-                    <div className="h-8 w-32 rounded-xl bg-slate-200 dark:bg-slate-800" />
-                    <div className="h-8 w-28 rounded-xl bg-slate-200 dark:bg-slate-800" />
-                  </div>
-                  <div className="flex flex-wrap items-center justify-center gap-3">
-                    <div className="h-11 w-11 rounded-xl bg-slate-200 dark:bg-slate-800" />
-                    <div className="h-11 w-11 rounded-xl bg-slate-200 dark:bg-slate-800" />
-                    <div className="h-11 w-11 rounded-xl bg-slate-200 dark:bg-slate-800" />
-                    <div className="h-11 w-11 rounded-xl bg-slate-200 dark:bg-slate-800" />
-                  </div>
-                </div>
-              ) : (
-                <>
-                  {hasContactInfo && (
-                    <div className="flex flex-wrap items-center justify-center gap-2.5 text-xs sm:text-sm text-slate-600 dark:text-slate-300">
-                      {data.email && (
-                        <a
-                          href={`mailto:${data.email}`}
-                          className="inline-flex max-w-full min-w-0 items-center gap-2 rounded-xl border border-slate-200/80 bg-slate-50/80 px-3 py-1.5 transition hover:border-indigo-400 dark:border-slate-800 dark:bg-slate-950/60 dark:hover:border-cyan-400"
-                        >
-                          <Mail className="h-4 w-4 shrink-0 text-indigo-600 dark:text-cyan-400" />
-                          <span className="truncate">{data.email}</span>
-                        </a>
-                      )}
-                      {data.mobile && (
-                        <a
-                          href={`tel:${data.mobile}`}
-                          className="inline-flex items-center gap-2 rounded-xl border border-slate-200/80 bg-slate-50/80 px-3 py-1.5 transition hover:border-indigo-400 dark:border-slate-800 dark:bg-slate-950/60 dark:hover:border-cyan-400"
-                        >
-                          <Phone className="h-4 w-4 shrink-0 text-indigo-600 dark:text-cyan-400" />
-                          <span>{data.mobile}</span>
-                        </a>
-                      )}
-                      {data.location && (
-                        <span className="inline-flex items-center gap-2 rounded-xl border border-slate-200/80 bg-slate-50/80 px-3 py-1.5 dark:border-slate-800 dark:bg-slate-950/60">
-                          <MapPin className="h-4 w-4 shrink-0 text-indigo-600 dark:text-cyan-400" />
-                          <span>{data.location}</span>
-                        </span>
-                      )}
-                    </div>
-                  )}
-
-                  {hasSocialLinks && (
-                    <div className="flex justify-center">
-                      <SocialLinks links={data.socialLinks} />
-                    </div>
-                  )}
-                </>
-              )}
-            </div>
-          )}
         </div>
       </div>
     </section>
