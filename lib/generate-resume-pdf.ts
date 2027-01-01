@@ -24,6 +24,10 @@ const MARGIN_TOP = 38;
 const MARGIN_BOTTOM = 42;
 const CONTENT_W = PAGE_W - MARGIN_X * 2;
 
+// Consistent vertical spacing throughout the resume.
+const SECTION_GAP = 18;
+const ENTRY_GAP = 12;
+
 const NAVY: Rgb = [21 / 255, 50 / 255, 79 / 255];
 const BLUE: Rgb = [23 / 255, 103 / 255, 168 / 255];
 const SKY: Rgb = [169 / 255, 212 / 255, 245 / 255];
@@ -576,7 +580,7 @@ const drawParagraph = (
   if (summaryText) {
     drawSectionHeading("Professional Summary");
     drawParagraph(summaryText, 9.4, 14);
-    y -= 5;
+    y -= SECTION_GAP;
   }
 
   // --------------------------------------------------
@@ -622,7 +626,7 @@ const drawParagraph = (
       y -= 17;
     }
 
-    y -= 5;
+    y -= SECTION_GAP;
   }
 
   // --------------------------------------------------
@@ -702,11 +706,11 @@ const drawParagraph = (
       }
 
       if (expIndex < exps.length - 1) {
-        y -= 10;
+        y -= ENTRY_GAP;
       }
     });
 
-    y -= 3;
+    y -= SECTION_GAP;
   }
 
   // --------------------------------------------------
@@ -763,11 +767,11 @@ const drawParagraph = (
       }
 
       if (index < qualifications.length - 1) {
-        y -= 5;
+        y -= ENTRY_GAP;
       }
     });
 
-    y -= 3;
+    y -= SECTION_GAP;
   }
 
   // --------------------------------------------------
@@ -827,8 +831,12 @@ const drawParagraph = (
         });
       }
 
-      y -= 20;
+      if (index < certifications.length - 1) {
+        y -= ENTRY_GAP;
+      }
     });
+
+    y -= SECTION_GAP;
   }
 
   // --------------------------------------------------
