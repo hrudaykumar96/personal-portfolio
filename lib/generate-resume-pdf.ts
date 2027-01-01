@@ -304,7 +304,8 @@ export function generateResumePdf(
 
   const drawSectionHeading = (title: string) => {
     ensureSpace(46);
-    y -= 13;
+    // Keep visual gap above and below the bar equal (~12pt)
+    y -= 2;
     const barH = 20;
     const barBottom = y - barH;
     // Soft ice-blue strip + thick left blue accent bar
@@ -315,7 +316,7 @@ export function generateResumePdf(
       color: NAVY,
       charSpace: 0.5,
     });
-    y = barBottom - 18;
+    y = barBottom - 19;
   };
 
   const drawJustifiedLine = (
