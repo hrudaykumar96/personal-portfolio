@@ -297,6 +297,22 @@ export function AdminDashboard() {
                 />
               </div>
               <div>
+                <label className={labelClass}>Gender</label>
+                <select
+                  className={inputClass}
+                  value={data.gender ?? ""}
+                  onChange={(e) =>
+                    setData({ ...data, gender: e.target.value })
+                  }
+                >
+                  <option value="">Select gender</option>
+                  <option value="Male">Male</option>
+                  <option value="Female">Female</option>
+                  <option value="Other">Other</option>
+                  <option value="Prefer not to say">Prefer not to say</option>
+                </select>
+              </div>
+              <div>
                 <label className={labelClass}>Resume URL</label>
                 <input
                   className={inputClass}

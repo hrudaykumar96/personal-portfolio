@@ -47,6 +47,7 @@ export interface PortfolioData {
   email: string;
   mobile: string;
   location: string;
+  gender: string;
   profileImageUrl: string;
   resumeUrl: string;
   socialLinks: SocialLinks;

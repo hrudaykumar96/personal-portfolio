@@ -222,6 +222,14 @@ export function AboutView() {
                   </span>
                 </div>
               )}
+              {data.gender && (
+                <div className="flex items-center gap-2.5 rounded-xl border border-slate-200/80 bg-slate-50/80 p-3 text-sm dark:border-slate-800 dark:bg-slate-950/60">
+                  <User className="h-4 w-4 shrink-0 text-indigo-600 dark:text-cyan-400" />
+                  <span className="truncate text-slate-700 dark:text-slate-200">
+                    {data.gender}
+                  </span>
+                </div>
+              )}
             </div>
 
             <div className="flex justify-center md:justify-start">

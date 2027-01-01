@@ -9,6 +9,7 @@ export const EMPTY_PORTFOLIO_DATA: PortfolioData = {
   email: "",
   mobile: "",
   location: "",
+  gender: "",
   profileImageUrl: "",
   resumeUrl: "",
   socialLinks: {
