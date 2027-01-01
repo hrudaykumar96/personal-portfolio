@@ -303,20 +303,20 @@ export function generateResumePdf(
   };
 
   const drawSectionHeading = (title: string) => {
-    ensureSpace(46);
-    // Keep visual gap above and below the bar equal (~12pt)
-    y -= 2;
-    const barH = 20;
+    ensureSpace(50);
+    // Equal visual gap above and below every section heading bar
+    y -= 4;
+    const barH = 21;
     const barBottom = y - barH;
     // Soft ice-blue strip + thick left blue accent bar
     drawRect(MARGIN_X, barBottom, CONTENT_W, barH, ICE_BG);
     drawRect(MARGIN_X, barBottom, 4.5, barH, BLUE);
-    drawText(title.toUpperCase(), MARGIN_X + 12, barBottom + 6.2, 10, {
+    drawText(title.toUpperCase(), MARGIN_X + 12.5, barBottom + 6.8, 9.8, {
       font: "/F2",
       color: NAVY,
-      charSpace: 0.5,
+      charSpace: 0.65,
     });
-    y = barBottom - 19;
+    y = barBottom - 20;
   };
 
   const drawJustifiedLine = (
@@ -394,44 +394,47 @@ export function generateResumePdf(
   }
 
   const contactFont = 8.6;
-  const contactLineH = 12.2;
+  const contactLineH = 12.8;
   const contactBlockH = contactLines.length * contactLineH;
-  const headerTopPad = 24;
-  const headerBottomPad = 20;
-  const headerH = Math.max(96, contactBlockH + headerTopPad + headerBottomPad);
+  const headerTopPad = 26;
+  const headerBottomPad = 24;
+  const headerH = Math.max(106, contactBlockH + headerTopPad + headerBottomPad);
   const headerBottom = PAGE_H - headerH;
 
-  // Draw full-bleed #15324f header banner
+  // Draw full-bleed #15324f header banner + thin #1767a8 bottom accent stripe
   drawRect(0, headerBottom, PAGE_W, headerH, NAVY);
+  drawRect(0, headerBottom, PAGE_W, 2.5, BLUE);
 
-  // Measure right contact column width so left name never collides
-  let maxContactW = 0;
+  // Align all contact labels to a crisp common width for vertical value alignment
+  let maxLabelW = 0;
+  let maxValWAll = 0;
   for (const item of contactLines) {
-    const w =
-      estimateTextWidth(item.label, contactFont, true) +
-      estimateTextWidth(item.value, contactFont, false);
-    if (w > maxContactW) maxContactW = w;
+    const lw = estimateTextWidth(item.label, contactFont, true);
+    const vw = estimateTextWidth(item.value, contactFont, false);
+    if (lw > maxLabelW) maxLabelW = lw;
+    if (vw > maxValWAll) maxValWAll = vw;
   }
-  maxContactW = Math.min(maxContactW, CONTENT_W * 0.52);
+  const labelColW = maxLabelW + 4;
+  const maxContactW = Math.min(labelColW + maxValWAll, CONTENT_W * 0.54);
   const rightColX = PAGE_W - MARGIN_X - maxContactW;
-  const leftColMaxW = Math.max(180, rightColX - MARGIN_X - 18);
+  const leftColMaxW = Math.max(180, rightColX - MARGIN_X - 20);
 
   // Left: Name (Times-Bold serif white) + Role (#a9d4f5)
   const displayName = data.name?.trim() || "Your Name";
   const roleText = (data.roles?.[0] ?? "").trim();
-  const nameFont = 23;
+  const nameFont = 24;
   const nameLines = wrapText(displayName, leftColMaxW, nameFont, true);
+  const leftLineStep = 26;
   const leftBlockH =
-    nameLines.length * 25 + (roleText ? 16 : 0);
-  let leftY =
-    headerBottom + headerH / 2 + leftBlockH / 2 - 19;
+    nameLines.length * leftLineStep + (roleText ? 17 : 0);
+  let leftY = headerBottom + headerH / 2 + leftBlockH / 2 - 19;
 
   for (const line of nameLines) {
     drawText(line, MARGIN_X, leftY, nameFont, {
       font: "/F3",
       color: WHITE,
     });
-    leftY -= 25;
+    leftY -= leftLineStep;
   }
   if (roleText) {
     drawText(roleText, MARGIN_X, leftY + 5, 11.8, {
@@ -440,20 +443,19 @@ export function generateResumePdf(
     });
   }
 
-  // Right: Contact & Social links (bold #a9d4f5 labels, white values, NO underline)
+  // Right: Contact & Social links (razor-sharp aligned values, NO underline)
   let contactY =
-    headerBottom + headerH / 2 + contactBlockH / 2 - 8;
+    headerBottom + headerH / 2 + contactBlockH / 2 - 8.5;
   for (const item of contactLines) {
     drawText(item.label, rightColX, contactY, contactFont, {
       font: "/F2",
       color: SKY,
     });
-    const labelW = estimateTextWidth(item.label, contactFont, true);
-    const maxValW = Math.max(80, PAGE_W - MARGIN_X - (rightColX + labelW));
+    const maxValW = Math.max(80, PAGE_W - MARGIN_X - (rightColX + labelColW));
     const fittedVal =
       wrapText(item.value, maxValW, contactFont, false)[0] ??
       safePdfText(item.value);
-    drawText(fittedVal, rightColX + labelW, contactY, contactFont, {
+    drawText(fittedVal, rightColX + labelColW, contactY, contactFont, {
       font: "/F1",
       color: WHITE,
       linkUrl: item.url,
@@ -461,7 +463,7 @@ export function generateResumePdf(
     contactY -= contactLineH;
   }
 
-  y = headerBottom - 10;
+  y = headerBottom - 16;
 
   // --- PROFILE SUMMARY (justified) ---
   const summaryText = (data.aboutMe || data.headline || "").trim();
@@ -490,12 +492,12 @@ export function generateResumePdf(
     const rowCount = Math.ceil(skillNames.length / cols);
 
     for (let r = 0; r < rowCount; r++) {
-      ensureSpace(14);
+      ensureSpace(15);
       for (let c = 0; c < cols; c++) {
         const idx = r * cols + c;
         if (idx >= skillNames.length) continue;
         const cellX = MARGIN_X + c * (colW + colGap);
-        drawBulletDot(cellX + 3.5, y + 3, 1.5);
+        drawBulletDot(cellX + 3.5, y + 3, 1.45);
         const fittedSkill =
           wrapText(skillNames[idx], colW - 12, 9.2)[0] ??
           safePdfText(skillNames[idx]);
@@ -504,7 +506,7 @@ export function generateResumePdf(
           color: BODY,
         });
       }
-      y -= 13.8;
+      y -= 15;
     }
   }
 
@@ -533,26 +535,26 @@ export function generateResumePdf(
           color: MUTED,
         });
       }
-      y -= 13.5;
+      y -= 14.5;
 
       const bullets = splitExperienceBullets(exp.description);
       for (const bullet of bullets) {
         const bulletLines = wrapText(bullet, CONTENT_W - 16, 9.2);
         bulletLines.forEach((line, idx) => {
-          ensureSpace(13);
+          ensureSpace(13.5);
           if (idx === 0) {
-            drawBulletDot(MARGIN_X + 4.5, y + 3, 1.55);
+            drawBulletDot(MARGIN_X + 4.5, y + 3, 1.5);
           }
           drawText(line, MARGIN_X + 13.5, y, 9.2, {
             font: "/F1",
             color: BODY,
           });
-          y -= 12.8;
+          y -= 13.2;
         });
       }
 
       if (expIdx < exps.length - 1) {
-        y -= 6;
+        y -= 9;
       }
     });
   }
@@ -592,7 +594,7 @@ export function generateResumePdf(
         y -= 12.8;
       }
       if (qIdx < quals.length - 1) {
-        y -= 3;
+        y -= 6;
       }
     });
   }
@@ -656,7 +658,7 @@ export function generateResumePdf(
       }
 
       if (cIdx < certs.length - 1) {
-        y -= 5;
+        y -= 7;
       }
     });
   }
