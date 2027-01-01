@@ -14,20 +14,23 @@ interface PdfPage {
 }
 
 type Rgb = [number, number, number];
+type FontRef = "/F1" | "/F2" | "/F3";
 
 const PAGE_W = 595.28; // A4 width (pt)
 const PAGE_H = 841.89; // A4 height (pt)
-const MARGIN_X = 44;
-const MARGIN_TOP = 42;
-const MARGIN_BOTTOM = 42;
+const MARGIN_X = 42;
+const MARGIN_TOP = 34;
+const MARGIN_BOTTOM = 38;
 const CONTENT_W = PAGE_W - MARGIN_X * 2;
 
-// Restrained executive monochrome-slate palette (no bright link colors)
-const COLOR_DARK: Rgb = [0.08, 0.1, 0.15];
-const COLOR_BODY: Rgb = [0.2, 0.24, 0.3];
-const COLOR_MUTED: Rgb = [0.36, 0.41, 0.48];
-const COLOR_RULE: Rgb = [0.2, 0.25, 0.33];
-const COLOR_SUBTLE_RULE: Rgb = [0.8, 0.84, 0.88];
+// Exact palette from the provided design
+const NAVY: Rgb = [21 / 255, 50 / 255, 79 / 255]; // #15324f
+const BLUE: Rgb = [23 / 255, 103 / 255, 168 / 255]; // #1767a8
+const SKY: Rgb = [169 / 255, 212 / 255, 245 / 255]; // #a9d4f5
+const ICE_BG: Rgb = [234 / 255, 241 / 255, 248 / 255]; // #eaf1f8
+const WHITE: Rgb = [1, 1, 1];
+const BODY: Rgb = [34 / 255, 34 / 255, 34 / 255]; // #222
+const MUTED: Rgb = [85 / 255, 85 / 255, 85 / 255]; // #555
 
 function safePdfText(input: string): string {
   return input
@@ -46,7 +49,6 @@ function escapePdfString(input: string): string {
     .replace(/\)/g, "\\)");
 }
 
-// Approximate Helvetica character width factor (in em units)
 function estimateTextWidth(
   text: string,
   fontSize: number,
@@ -61,7 +63,7 @@ function estimateTextWidth(
     else if ("ftr()[]{}".includes(ch)) widthEm += 0.34;
     else if ("mwMW".includes(ch)) widthEm += 0.84;
     else if (ch === " ") widthEm += 0.28;
-    else if (ch >= "A" && ch <= "Z") widthEm += 0.67;
+    else if (ch >= "A" && ch <= "Z") widthEm += 0.66;
     else if (ch >= "0" && ch <= "9") widthEm += 0.56;
     else widthEm += 0.52;
   }
@@ -118,8 +120,12 @@ function normalizeUrl(raw: string): string | null {
   return null;
 }
 
-function displayCleanUrl(url: string): string {
-  return url.trim().replace(/\/+$/, "");
+function displayShortUrl(url: string): string {
+  return url
+    .trim()
+    .replace(/^https?:\/\//i, "")
+    .replace(/^www\./i, "")
+    .replace(/\/+$/, "");
 }
 
 export function splitExperienceBullets(description: string): string[] {
@@ -145,9 +151,10 @@ function buildPdfBytes(pages: PdfPage[]): Uint8Array<ArrayBuffer> {
   objects.push("");
   objects.push("");
 
-  // 3: Regular Font, 4: Bold Font
+  // 3: Helvetica (/F1), 4: Helvetica-Bold (/F2), 5: Times-Bold (/F3)
   objects.push("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>");
   objects.push("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>");
+  objects.push("<< /Type /Font /Subtype /Type1 /BaseFont /Times-Bold >>");
 
   const pageObjNums: number[] = [];
 
@@ -176,7 +183,7 @@ function buildPdfBytes(pages: PdfPage[]): Uint8Array<ArrayBuffer> {
 
     const pageObj =
       `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PAGE_W.toFixed(2)} ${PAGE_H.toFixed(2)}] ` +
-      `/Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> ` +
+      `/Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> ` +
       `/Contents ${contentObjNum} 0 R${annotsEntry} >>`;
     objects.push(pageObj);
     pageObjNums.push(objects.length);
@@ -225,7 +232,7 @@ export function generateResumePdf(
 ): void {
   const pages: PdfPage[] = [{ commands: [], links: [] }];
   let pageIndex = 0;
-  let y = PAGE_H - MARGIN_TOP;
+  let y = PAGE_H;
 
   const currentPage = () => pages[pageIndex];
 
@@ -237,31 +244,39 @@ export function generateResumePdf(
     }
   };
 
+  const drawRect = (x: number, rectY: number, w: number, h: number, color: Rgb) => {
+    const [r, g, b] = color;
+    currentPage().commands.push(
+      `q ${r.toFixed(3)} ${g.toFixed(3)} ${b.toFixed(3)} rg ` +
+        `${x.toFixed(2)} ${rectY.toFixed(2)} ${w.toFixed(2)} ${h.toFixed(2)} re f Q`
+    );
+  };
+
   const drawText = (
     text: string,
     x: number,
     baselineY: number,
     fontSize: number,
     options?: {
-      bold?: boolean;
+      font?: FontRef;
       color?: Rgb;
       charSpace?: number;
       linkUrl?: string;
     }
   ) => {
-    const bold = options?.bold ?? false;
-    const [r, g, b] = options?.color ?? COLOR_DARK;
+    const font = options?.font ?? "/F1";
+    const bold = font === "/F2" || font === "/F3";
+    const [r, g, b] = options?.color ?? BODY;
     const charSpace = options?.charSpace ?? 0;
-    const fontRef = bold ? "/F2" : "/F1";
     const escaped = escapePdfString(text);
     const tcCmd = charSpace ? `${charSpace.toFixed(2)} Tc ` : "";
 
     currentPage().commands.push(
-      `BT ${fontRef} ${fontSize.toFixed(1)} Tf ${tcCmd}${r.toFixed(2)} ${g.toFixed(2)} ${b.toFixed(2)} rg ` +
+      `BT ${font} ${fontSize.toFixed(1)} Tf ${tcCmd}${r.toFixed(3)} ${g.toFixed(3)} ${b.toFixed(3)} rg ` +
         `1 0 0 1 ${x.toFixed(2)} ${baselineY.toFixed(2)} Tm (${escaped}) Tj ${charSpace ? "0 Tc " : ""}ET`
     );
 
-    // Invisible clickable annotation ONLY (no underline, no click color)
+    // Clickable link annotation with NO underline and NO click color
     if (options?.linkUrl) {
       const w = estimateTextWidth(text, fontSize, bold, charSpace);
       currentPage().links.push({
@@ -274,25 +289,11 @@ export function generateResumePdf(
     }
   };
 
-  const drawLine = (
-    x1: number,
-    lineY: number,
-    x2: number,
-    thickness = 0.75,
-    color: Rgb = COLOR_RULE
-  ) => {
-    const [r, g, b] = color;
-    currentPage().commands.push(
-      `q ${r.toFixed(2)} ${g.toFixed(2)} ${b.toFixed(2)} RG ${thickness.toFixed(2)} w ` +
-        `${x1.toFixed(2)} ${lineY.toFixed(2)} m ${x2.toFixed(2)} ${lineY.toFixed(2)} l S Q`
-    );
-  };
-
-  const drawBulletDot = (cx: number, cy: number, radius = 1.45) => {
-    const [r, g, b] = COLOR_DARK;
+  const drawBulletDot = (cx: number, cy: number, radius = 1.6) => {
+    const [r, g, b] = BLUE;
     const k = 0.55228475 * radius;
     currentPage().commands.push(
-      `q ${r.toFixed(2)} ${g.toFixed(2)} ${b.toFixed(2)} rg ` +
+      `q ${r.toFixed(3)} ${g.toFixed(3)} ${b.toFixed(3)} rg ` +
         `${(cx + radius).toFixed(2)} ${cy.toFixed(2)} m ` +
         `${(cx + radius).toFixed(2)} ${(cy + k).toFixed(2)} ${(cx + k).toFixed(2)} ${(cy + radius).toFixed(2)} ${cx.toFixed(2)} ${(cy + radius).toFixed(2)} c ` +
         `${(cx - k).toFixed(2)} ${(cy + radius).toFixed(2)} ${(cx - radius).toFixed(2)} ${(cy + k).toFixed(2)} ${(cx - radius).toFixed(2)} ${cy.toFixed(2)} c ` +
@@ -301,132 +302,59 @@ export function generateResumePdf(
     );
   };
 
-  const drawLabeledRow = (
-    items: { prefix: string; value: string; url?: string }[],
-    fontSize: number
-  ) => {
-    if (items.length === 0) return;
-    const sep = "   |   ";
-    const sepW = estimateTextWidth(sep, fontSize, false);
-
-    // Group items onto rows so nothing overflows horizontally
-    const rows: typeof items[] = [];
-    let currentRow: typeof items = [];
-    let currentRowW = 0;
-
-    for (const item of items) {
-      const itemW =
-        estimateTextWidth(item.prefix, fontSize, true) +
-        estimateTextWidth(item.value, fontSize, false);
-      const needed = currentRow.length === 0 ? itemW : sepW + itemW;
-      if (currentRow.length > 0 && currentRowW + needed > CONTENT_W) {
-        rows.push(currentRow);
-        currentRow = [item];
-        currentRowW = itemW;
-      } else {
-        currentRow.push(item);
-        currentRowW += needed;
-      }
-    }
-    if (currentRow.length > 0) rows.push(currentRow);
-
-    for (const row of rows) {
-      let rowW = 0;
-      row.forEach((item, idx) => {
-        rowW +=
-          estimateTextWidth(item.prefix, fontSize, true) +
-          estimateTextWidth(item.value, fontSize, false);
-        if (idx < row.length - 1) rowW += sepW;
-      });
-
-      let cursorX = Math.max(MARGIN_X, (PAGE_W - rowW) / 2);
-      row.forEach((item, idx) => {
-        drawText(item.prefix, cursorX, y, fontSize, {
-          bold: true,
-          color: COLOR_DARK,
-        });
-        cursorX += estimateTextWidth(item.prefix, fontSize, true);
-
-        drawText(item.value, cursorX, y, fontSize, {
-          color: COLOR_BODY,
-          linkUrl: item.url,
-        });
-        cursorX += estimateTextWidth(item.value, fontSize, false);
-
-        if (idx < row.length - 1) {
-          drawText(sep, cursorX, y, fontSize, { color: COLOR_MUTED });
-          cursorX += sepW;
-        }
-      });
-      y -= fontSize + 5;
-    }
+  const drawSectionHeading = (title: string) => {
+    ensureSpace(40);
+    y -= 10;
+    const barH = 20;
+    const barBottom = y - barH;
+    // Soft ice-blue strip + thick left blue accent bar
+    drawRect(MARGIN_X, barBottom, CONTENT_W, barH, ICE_BG);
+    drawRect(MARGIN_X, barBottom, 4.5, barH, BLUE);
+    drawText(title.toUpperCase(), MARGIN_X + 12, barBottom + 6.2, 10, {
+      font: "/F2",
+      color: NAVY,
+      charSpace: 0.5,
+    });
+    y = barBottom - 13;
   };
 
-  const drawSectionTitle = (title: string) => {
-    ensureSpace(36);
-    y -= 8;
-    drawText(title.toUpperCase(), MARGIN_X, y, 9.8, {
-      bold: true,
-      color: COLOR_DARK,
-      charSpace: 0.9,
-    });
-    y -= 4.5;
-    drawLine(MARGIN_X, y, PAGE_W - MARGIN_X, 0.85, COLOR_RULE);
-    y -= 13;
-  };
-
-  // --- HEADER (Clean executive centered, NO image) ---
-  const displayName = data.name?.trim() || "Resume";
-  const nameFont = 21;
-  const nameW = estimateTextWidth(displayName, nameFont, true, 0.4);
-  drawText(displayName, Math.max(MARGIN_X, (PAGE_W - nameW) / 2), y, nameFont, {
-    bold: true,
-    color: COLOR_DARK,
-    charSpace: 0.4,
-  });
-  y -= 17;
-
-  // Contact Info (no underline, no click color, still clickable)
-  const contactItems: { prefix: string; value: string; url?: string }[] = [];
-  if (data.email?.trim()) {
-    const email = data.email.trim();
-    contactItems.push({
-      prefix: "Email: ",
-      value: email,
-      url: `mailto:${email}`,
-    });
-  }
+  // --- FULL-BLEED NAVY HEADER BANNER (matches reference HTML) ---
+  const contactLines: { label: string; value: string; url?: string }[] = [];
   if (data.mobile?.trim()) {
     const mobile = data.mobile.trim();
-    contactItems.push({
-      prefix: "Mobile: ",
+    contactLines.push({
+      label: "Phone: ",
       value: mobile,
       url: `tel:${mobile.replace(/\s+/g, "")}`,
     });
   }
+  if (data.email?.trim()) {
+    const email = data.email.trim();
+    contactLines.push({
+      label: "Email: ",
+      value: email,
+      url: `mailto:${email}`,
+    });
+  }
   if (data.location?.trim()) {
-    contactItems.push({
-      prefix: "Location: ",
+    contactLines.push({
+      label: "Location: ",
       value: data.location.trim(),
     });
   }
-  drawLabeledRow(contactItems, 8.7);
-
-  // Social Links (ONLY LinkedIn, GitHub, Portfolio — showing full URL, no underline, no click color)
-  const socialItems: { prefix: string; value: string; url: string }[] = [];
   const linkedinUrl = normalizeUrl(data.socialLinks?.linkedin ?? "");
   if (linkedinUrl) {
-    socialItems.push({
-      prefix: "LinkedIn: ",
-      value: displayCleanUrl(linkedinUrl),
+    contactLines.push({
+      label: "LinkedIn: ",
+      value: displayShortUrl(linkedinUrl),
       url: linkedinUrl,
     });
   }
   const githubUrl = normalizeUrl(data.socialLinks?.github ?? "");
   if (githubUrl) {
-    socialItems.push({
-      prefix: "GitHub: ",
-      value: displayCleanUrl(githubUrl),
+    contactLines.push({
+      label: "GitHub: ",
+      value: displayShortUrl(githubUrl),
       url: githubUrl,
     });
   }
@@ -434,36 +362,100 @@ export function generateResumePdf(
     portfolioUrl ?? (typeof window !== "undefined" ? window.location.origin : "")
   );
   if (siteUrl) {
-    socialItems.push({
-      prefix: "Portfolio: ",
-      value: displayCleanUrl(siteUrl),
+    contactLines.push({
+      label: "Portfolio: ",
+      value: displayShortUrl(siteUrl),
       url: siteUrl,
     });
   }
-  drawLabeledRow(socialItems, 8.3);
 
-  y -= 3;
-  drawLine(MARGIN_X, y, PAGE_W - MARGIN_X, 0.5, COLOR_SUBTLE_RULE);
-  y -= 6;
+  const contactFont = 8.6;
+  const contactLineH = 12.2;
+  const contactBlockH = contactLines.length * contactLineH;
+  const headerTopPad = 24;
+  const headerBottomPad = 20;
+  const headerH = Math.max(96, contactBlockH + headerTopPad + headerBottomPad);
+  const headerBottom = PAGE_H - headerH;
 
-  // --- SUMMARY ---
-  const summaryText = (data.aboutMe || data.headline || "").trim();
-  if (summaryText) {
-    drawSectionTitle("Summary");
-    const lines = wrapText(summaryText, CONTENT_W, 9.4);
-    for (const line of lines) {
-      ensureSpace(14);
-      drawText(line, MARGIN_X, y, 9.4, { color: COLOR_BODY });
-      y -= 13.2;
-    }
-    y -= 2;
+  // Draw full-bleed #15324f header banner
+  drawRect(0, headerBottom, PAGE_W, headerH, NAVY);
+
+  // Measure right contact column width so left name never collides
+  let maxContactW = 0;
+  for (const item of contactLines) {
+    const w =
+      estimateTextWidth(item.label, contactFont, true) +
+      estimateTextWidth(item.value, contactFont, false);
+    if (w > maxContactW) maxContactW = w;
+  }
+  maxContactW = Math.min(maxContactW, CONTENT_W * 0.52);
+  const rightColX = PAGE_W - MARGIN_X - maxContactW;
+  const leftColMaxW = Math.max(180, rightColX - MARGIN_X - 18);
+
+  // Left: Name (Times-Bold serif white) + Role (#a9d4f5)
+  const displayName = data.name?.trim() || "Your Name";
+  const roleText = (data.roles?.[0] ?? "").trim();
+  const nameFont = 23;
+  const nameLines = wrapText(displayName, leftColMaxW, nameFont, true);
+  const leftBlockH =
+    nameLines.length * 25 + (roleText ? 16 : 0);
+  let leftY =
+    headerBottom + headerH / 2 + leftBlockH / 2 - 19;
+
+  for (const line of nameLines) {
+    drawText(line, MARGIN_X, leftY, nameFont, {
+      font: "/F3",
+      color: WHITE,
+    });
+    leftY -= 25;
+  }
+  if (roleText) {
+    drawText(roleText, MARGIN_X, leftY + 5, 11.8, {
+      font: "/F1",
+      color: SKY,
+    });
   }
 
-  // --- SKILLS (Clean 3-column grid) ---
+  // Right: Contact & Social links (bold #a9d4f5 labels, white values, NO underline)
+  let contactY =
+    headerBottom + headerH / 2 + contactBlockH / 2 - 8;
+  for (const item of contactLines) {
+    drawText(item.label, rightColX, contactY, contactFont, {
+      font: "/F2",
+      color: SKY,
+    });
+    const labelW = estimateTextWidth(item.label, contactFont, true);
+    const maxValW = Math.max(80, PAGE_W - MARGIN_X - (rightColX + labelW));
+    const fittedVal =
+      wrapText(item.value, maxValW, contactFont, false)[0] ??
+      safePdfText(item.value);
+    drawText(fittedVal, rightColX + labelW, contactY, contactFont, {
+      font: "/F1",
+      color: WHITE,
+      linkUrl: item.url,
+    });
+    contactY -= contactLineH;
+  }
+
+  y = headerBottom - 10;
+
+  // --- PROFILE SUMMARY ---
+  const summaryText = (data.aboutMe || data.headline || "").trim();
+  if (summaryText) {
+    drawSectionHeading("Profile Summary");
+    const lines = wrapText(summaryText, CONTENT_W, 9.5);
+    for (const line of lines) {
+      ensureSpace(14);
+      drawText(line, MARGIN_X, y, 9.5, { font: "/F1", color: BODY });
+      y -= 13.5;
+    }
+  }
+
+  // --- TECHNICAL SKILLS (4-column bulleted grid with #1767a8 bullets) ---
   const skillNames = data.skills.map((s) => s.name?.trim()).filter(Boolean);
   if (skillNames.length > 0) {
-    drawSectionTitle("Skills");
-    const cols = skillNames.length >= 6 ? 3 : skillNames.length >= 4 ? 2 : 1;
+    drawSectionHeading("Technical Skills");
+    const cols = 4;
     const colGap = 14;
     const colW = (CONTENT_W - colGap * (cols - 1)) / cols;
     const rowCount = Math.ceil(skillNames.length / cols);
@@ -473,155 +465,149 @@ export function generateResumePdf(
       for (let c = 0; c < cols; c++) {
         const idx = r * cols + c;
         if (idx >= skillNames.length) continue;
-        const skill = skillNames[idx];
         const cellX = MARGIN_X + c * (colW + colGap);
-        drawBulletDot(cellX + 3, y + 3, 1.3);
-        const clipped =
-          wrapText(skill, colW - 12, 9.2)[0] ?? safePdfText(skill);
-        drawText(clipped, cellX + 10, y, 9.2, { color: COLOR_BODY });
+        drawBulletDot(cellX + 3.5, y + 3, 1.5);
+        const fittedSkill =
+          wrapText(skillNames[idx], colW - 12, 9.2)[0] ??
+          safePdfText(skillNames[idx]);
+        drawText(fittedSkill, cellX + 10.5, y, 9.2, {
+          font: "/F1",
+          color: BODY,
+        });
       }
-      y -= 13.5;
+      y -= 13.8;
     }
-    y -= 2;
   }
 
-  // --- EXPERIENCE (with crisp bullet dots) ---
+  // --- PROFESSIONAL EXPERIENCE ---
   if (data.experiences.length > 0) {
-    drawSectionTitle("Experience");
+    drawSectionHeading("Professional Experience");
     const exps = sortNewestFirst(data.experiences);
     exps.forEach((exp, expIdx) => {
-      ensureSpace(38);
-      const roleTitle = exp.role?.trim() || "";
+      ensureSpace(36);
+      const heading = [exp.role?.trim(), exp.company?.trim()]
+        .filter(Boolean)
+        .join(", ");
       const periodText = exp.period?.trim() || "";
-      drawText(roleTitle, MARGIN_X, y, 10.2, {
-        bold: true,
-        color: COLOR_DARK,
+      const periodW = periodText ? estimateTextWidth(periodText, 9.1, false) : 0;
+      const headingMaxW = CONTENT_W - periodW - 12;
+      const headingLine =
+        wrapText(heading, headingMaxW, 10, true)[0] ?? safePdfText(heading);
+
+      drawText(headingLine, MARGIN_X, y, 10, {
+        font: "/F2",
+        color: NAVY,
       });
       if (periodText) {
-        const pw = estimateTextWidth(periodText, 8.9, false);
-        drawText(periodText, PAGE_W - MARGIN_X - pw, y, 8.9, {
-          color: COLOR_MUTED,
+        drawText(periodText, PAGE_W - MARGIN_X - periodW, y, 9.1, {
+          font: "/F1",
+          color: MUTED,
         });
       }
-      y -= 12.8;
-
-      const companyLine = [exp.company?.trim(), exp.location?.trim()]
-        .filter(Boolean)
-        .join("  |  ");
-      if (companyLine) {
-        drawText(companyLine, MARGIN_X, y, 9.2, {
-          color: COLOR_MUTED,
-        });
-        y -= 13;
-      }
+      y -= 13.5;
 
       const bullets = splitExperienceBullets(exp.description);
       for (const bullet of bullets) {
-        const bulletLines = wrapText(bullet, CONTENT_W - 16, 9.1);
+        const bulletLines = wrapText(bullet, CONTENT_W - 16, 9.2);
         bulletLines.forEach((line, idx) => {
           ensureSpace(13);
           if (idx === 0) {
-            drawBulletDot(MARGIN_X + 4, y + 3, 1.35);
+            drawBulletDot(MARGIN_X + 4.5, y + 3, 1.55);
           }
-          drawText(line, MARGIN_X + 13, y, 9.1, { color: COLOR_BODY });
-          y -= 12.6;
+          drawText(line, MARGIN_X + 13.5, y, 9.2, {
+            font: "/F1",
+            color: BODY,
+          });
+          y -= 12.8;
         });
       }
 
       if (expIdx < exps.length - 1) {
         y -= 6;
-      } else {
-        y -= 2;
       }
     });
   }
 
-  // --- QUALIFICATION (no description) ---
+  // --- EDUCATIONAL QUALIFICATION (no description) ---
   if (data.qualifications.length > 0) {
-    drawSectionTitle("Qualification");
+    drawSectionHeading("Educational Qualification");
     const quals = sortNewestFirst(data.qualifications);
     quals.forEach((q, qIdx) => {
-      ensureSpace(30);
-      drawText(q.degree?.trim() || "", MARGIN_X, y, 10, {
-        bold: true,
-        color: COLOR_DARK,
-      });
-      const periodText = q.period?.trim() || "";
-      if (periodText) {
-        const pw = estimateTextWidth(periodText, 8.9, false);
-        drawText(periodText, PAGE_W - MARGIN_X - pw, y, 8.9, {
-          color: COLOR_MUTED,
-        });
-      }
-      y -= 12.5;
-
-      const subParts: string[] = [];
-      if (q.institution?.trim()) subParts.push(q.institution.trim());
-      if (q.grade?.trim()) subParts.push(`Grade: ${q.grade.trim()}`);
-      if (subParts.length > 0) {
-        drawText(subParts.join("  |  "), MARGIN_X, y, 9.1, {
-          color: COLOR_MUTED,
-        });
-        y -= 12.5;
-      }
-      if (qIdx < quals.length - 1) y -= 4;
-    });
-    y -= 2;
-  }
-
-  // --- CERTIFICATION ("Issued:" before date, no underline/click color) ---
-  if (data.certifications.length > 0) {
-    drawSectionTitle("Certification");
-    const certs = sortNewestFirst(data.certifications);
-    certs.forEach((cert, cIdx) => {
       ensureSpace(28);
-      drawText(cert.title?.trim() || "", MARGIN_X, y, 9.8, {
-        bold: true,
-        color: COLOR_DARK,
-      });
-      const dateText = cert.date?.trim() || "";
-      if (dateText) {
-        const issuedLabel = `Issued: ${dateText}`;
-        const dw = estimateTextWidth(issuedLabel, 8.9, false);
-        drawText(issuedLabel, PAGE_W - MARGIN_X - dw, y, 8.9, {
-          color: COLOR_MUTED,
-        });
-      }
-      y -= 12.5;
+      const heading = [q.degree?.trim(), q.institution?.trim()]
+        .filter(Boolean)
+        .join(", ");
+      const periodText = q.period?.trim() || "";
+      const periodW = periodText ? estimateTextWidth(periodText, 9.1, false) : 0;
+      const headingMaxW = CONTENT_W - periodW - 12;
+      const headingLine =
+        wrapText(heading, headingMaxW, 10, true)[0] ?? safePdfText(heading);
 
-      const issuer = cert.issuer?.trim() || "";
-      const credUrl = normalizeUrl(cert.credentialUrl ?? "");
-      if (issuer) {
-        drawText(issuer, MARGIN_X, y, 9.1, { color: COLOR_MUTED });
-      }
-      if (credUrl) {
-        const label = "View Credential";
-        let credX = MARGIN_X;
-        if (issuer) {
-          const issuerW = estimateTextWidth(issuer, 9.1);
-          const sep = "  |  ";
-          drawText(sep, MARGIN_X + issuerW, y, 9.1, { color: COLOR_MUTED });
-          credX = MARGIN_X + issuerW + estimateTextWidth(sep, 9.1);
-        }
-        drawText(label, credX, y, 9.1, {
-          color: COLOR_BODY,
-          linkUrl: credUrl,
+      drawText(headingLine, MARGIN_X, y, 10, {
+        font: "/F2",
+        color: NAVY,
+      });
+      if (periodText) {
+        drawText(periodText, PAGE_W - MARGIN_X - periodW, y, 9.1, {
+          font: "/F1",
+          color: MUTED,
         });
       }
-      if (issuer || credUrl) y -= 12.5;
-      if (cIdx < certs.length - 1) y -= 4;
+      y -= 12.8;
+
+      if (q.grade?.trim()) {
+        drawText(`Grade: ${q.grade.trim()}`, MARGIN_X, y, 9.2, {
+          font: "/F1",
+          color: BODY,
+        });
+        y -= 12.8;
+      }
+      if (qIdx < quals.length - 1) {
+        y -= 3;
+      }
     });
   }
 
-  // Optional subtle page footer when more than 1 page
+  // --- CERTIFICATIONS ("Issued:" before date, no underline/click color) ---
+  if (data.certifications.length > 0) {
+    drawSectionHeading("Certifications");
+    const certs = sortNewestFirst(data.certifications);
+    certs.forEach((cert) => {
+      ensureSpace(16);
+      const baseParts = [cert.title?.trim(), cert.issuer?.trim()]
+        .filter(Boolean)
+        .join(", ");
+      const dateText = cert.date?.trim();
+      const certText = dateText
+        ? `${baseParts} (Issued: ${dateText})`
+        : baseParts;
+      const credUrl = normalizeUrl(cert.credentialUrl ?? "");
+      const lines = wrapText(certText, CONTENT_W - 16, 9.3);
+
+      lines.forEach((line, idx) => {
+        ensureSpace(13);
+        if (idx === 0) {
+          drawBulletDot(MARGIN_X + 4.5, y + 3, 1.55);
+        }
+        drawText(line, MARGIN_X + 13.5, y, 9.3, {
+          font: "/F1",
+          color: BODY,
+          linkUrl: idx === 0 && credUrl ? credUrl : undefined,
+        });
+        y -= 13;
+      });
+    });
+  }
+
+  // Page footer when multi-page
   if (pages.length > 1) {
     pages.forEach((p, idx) => {
       const label = `Page ${idx + 1} of ${pages.length}`;
       const lw = estimateTextWidth(label, 8, false);
       const lx = (PAGE_W - lw) / 2;
-      const ly = 22;
+      const ly = 18;
       p.commands.push(
-        `BT /F1 8.0 Tf ${COLOR_MUTED[0].toFixed(2)} ${COLOR_MUTED[1].toFixed(2)} ${COLOR_MUTED[2].toFixed(2)} rg ` +
+        `BT /F1 8.0 Tf ${MUTED[0].toFixed(3)} ${MUTED[1].toFixed(3)} ${MUTED[2].toFixed(3)} rg ` +
           `1 0 0 1 ${lx.toFixed(2)} ${ly.toFixed(2)} Tm (${escapePdfString(label)}) Tj ET`
       );
     });
