@@ -120,7 +120,7 @@ function sortNewestFirst<T extends { id: string }>(items: T[]): T[] {
   });
 }
 
-function buildPdfBytes(pages: PdfPage[]): Uint8Array {
+function buildPdfBytes(pages: PdfPage[]): Uint8Array<ArrayBuffer> {
   const objects: string[] = [];
 
   // 1: Catalog, 2: Pages
@@ -193,7 +193,8 @@ function buildPdfBytes(pages: PdfPage[]): Uint8Array {
   parts.push(xref, trailer);
 
   const pdfString = parts.join("");
-  const bytes = new Uint8Array(pdfString.length);
+  const buffer = new ArrayBuffer(pdfString.length);
+  const bytes = new Uint8Array(buffer);
   for (let i = 0; i < pdfString.length; i++) {
     bytes[i] = pdfString.charCodeAt(i) & 0xff;
   }
