@@ -78,11 +78,11 @@ export function AboutView() {
       <section className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:py-14">
         {/* Top Profile Card Skeleton */}
         <div className="animate-pulse rounded-3xl border border-slate-200/80 bg-white/85 p-5 shadow-xl shadow-slate-200/50 backdrop-blur-xl sm:p-8 dark:border-slate-800/80 dark:bg-slate-900/80 dark:shadow-none">
-          <div className="grid items-center gap-6 md:grid-cols-12 md:gap-8">
-            <div className="flex justify-center md:col-span-4">
-              <div className="h-44 w-44 rounded-3xl bg-slate-200 sm:h-56 sm:w-56 md:h-64 md:w-64 dark:bg-slate-800" />
+          <div className="grid items-center gap-6 lg:grid-cols-12 lg:gap-8">
+            <div className="flex justify-center lg:col-span-4">
+              <div className="h-44 w-44 rounded-3xl bg-slate-200 sm:h-56 sm:w-56 lg:h-64 lg:w-64 dark:bg-slate-800" />
             </div>
-            <div className="space-y-5 md:col-span-8">
+            <div className="space-y-5 lg:col-span-8">
               <div className="flex flex-col items-center justify-between gap-4 sm:flex-row">
                 <div className="space-y-2">
                   <div className="mx-auto h-4 w-24 rounded-full bg-slate-200 sm:mx-0 dark:bg-slate-800" />
@@ -95,12 +95,13 @@ export function AboutView() {
                 <div className="h-4 w-11/12 rounded-lg bg-slate-200 dark:bg-slate-800" />
                 <div className="h-4 w-3/4 rounded-lg bg-slate-200 dark:bg-slate-800" />
               </div>
-              <div className="grid gap-3 pt-1 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="grid gap-3 pt-1 sm:grid-cols-2">
                 <div className="h-11 rounded-xl bg-slate-200 dark:bg-slate-800" />
                 <div className="h-11 rounded-xl bg-slate-200 dark:bg-slate-800" />
-                <div className="h-11 rounded-xl bg-slate-200 sm:col-span-2 lg:col-span-1 dark:bg-slate-800" />
+                <div className="h-11 rounded-xl bg-slate-200 dark:bg-slate-800" />
+                <div className="h-11 rounded-xl bg-slate-200 dark:bg-slate-800" />
               </div>
-              <div className="flex justify-center gap-3 md:justify-start">
+              <div className="flex justify-center gap-3 lg:justify-start">
                 <div className="h-11 w-11 rounded-xl bg-slate-200 dark:bg-slate-800" />
                 <div className="h-11 w-11 rounded-xl bg-slate-200 dark:bg-slate-800" />
                 <div className="h-11 w-11 rounded-xl bg-slate-200 dark:bg-slate-800" />
@@ -139,12 +140,12 @@ export function AboutView() {
           aria-hidden="true"
           className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-indigo-600 via-cyan-500 to-fuchsia-500"
         />
-        <div className="grid items-center gap-6 md:grid-cols-12 md:gap-8">
+        <div className="grid items-center gap-6 lg:grid-cols-12 lg:gap-8">
           {/* Profile Image */}
-          <div className="flex justify-center md:col-span-4">
+          <div className="flex justify-center lg:col-span-4">
             <div className="relative">
               <div className="absolute -inset-2 rounded-3xl bg-gradient-to-tr from-indigo-500 via-cyan-400 to-fuchsia-500 opacity-50 blur-lg" />
-              <div className="relative h-44 w-44 overflow-hidden rounded-3xl border-2 border-white/80 bg-slate-200 shadow-lg sm:h-56 sm:w-56 md:h-64 md:w-64 dark:border-slate-700 dark:bg-slate-800">
+              <div className="relative h-44 w-44 overflow-hidden rounded-3xl border-2 border-white/80 bg-slate-200 shadow-lg sm:h-56 sm:w-56 lg:h-64 lg:w-64 dark:border-slate-700 dark:bg-slate-800">
                 {data.profileImageUrl ? (
                   <img
                     src={data.profileImageUrl}
@@ -161,9 +162,9 @@ export function AboutView() {
           </div>
 
           {/* Fixed About Info */}
-          <div className="space-y-5 text-center md:col-span-8 md:text-left">
+          <div className="min-w-0 space-y-5 text-center lg:col-span-8 lg:text-left">
             <div className="flex flex-col items-center justify-between gap-4 sm:flex-row sm:items-center">
-              <div>
+              <div className="min-w-0">
                 <div className="inline-flex items-center gap-1.5 text-xs font-semibold tracking-wider text-indigo-600 uppercase dark:text-cyan-400">
                   <User className="h-3.5 w-3.5" />
                   <span>About Me</span>
@@ -179,7 +180,7 @@ export function AboutView() {
                   target="_blank"
                   rel="noopener noreferrer"
                   download
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-cyan-500 px-5 py-2.5 text-sm font-semibold text-white shadow-md shadow-indigo-500/25 transition hover:scale-[1.02] sm:w-auto"
+                  className="inline-flex w-full shrink-0 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-cyan-500 px-5 py-2.5 text-sm font-semibold text-white shadow-md shadow-indigo-500/25 transition hover:scale-[1.02] sm:w-auto"
                 >
                   <Download className="h-4 w-4" />
                   <span>Download Resume</span>
@@ -191,11 +192,11 @@ export function AboutView() {
               {data.aboutMe}
             </p>
 
-            <div className="grid gap-3 pt-1 text-left sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid gap-3 pt-1 text-left sm:grid-cols-2">
               {data.email && (
                 <a
                   href={`mailto:${data.email}`}
-                  className="flex items-center gap-2.5 rounded-xl border border-slate-200/80 bg-slate-50/80 p-3 text-sm transition hover:border-indigo-400 dark:border-slate-800 dark:bg-slate-950/60"
+                  className="flex min-w-0 items-center gap-2.5 rounded-xl border border-slate-200/80 bg-slate-50/80 p-3 text-sm transition hover:border-indigo-400 dark:border-slate-800 dark:bg-slate-950/60"
                 >
                   <Mail className="h-4 w-4 shrink-0 text-indigo-600 dark:text-cyan-400" />
                   <span className="truncate text-slate-700 dark:text-slate-200">
@@ -206,7 +207,7 @@ export function AboutView() {
               {data.mobile && (
                 <a
                   href={`tel:${data.mobile}`}
-                  className="flex items-center gap-2.5 rounded-xl border border-slate-200/80 bg-slate-50/80 p-3 text-sm transition hover:border-indigo-400 dark:border-slate-800 dark:bg-slate-950/60"
+                  className="flex min-w-0 items-center gap-2.5 rounded-xl border border-slate-200/80 bg-slate-50/80 p-3 text-sm transition hover:border-indigo-400 dark:border-slate-800 dark:bg-slate-950/60"
                 >
                   <Phone className="h-4 w-4 shrink-0 text-indigo-600 dark:text-cyan-400" />
                   <span className="truncate text-slate-700 dark:text-slate-200">
@@ -215,7 +216,7 @@ export function AboutView() {
                 </a>
               )}
               {data.location && (
-                <div className="flex items-center gap-2.5 rounded-xl border border-slate-200/80 bg-slate-50/80 p-3 text-sm sm:col-span-2 lg:col-span-1 dark:border-slate-800 dark:bg-slate-950/60">
+                <div className="flex min-w-0 items-center gap-2.5 rounded-xl border border-slate-200/80 bg-slate-50/80 p-3 text-sm dark:border-slate-800 dark:bg-slate-950/60">
                   <MapPin className="h-4 w-4 shrink-0 text-indigo-600 dark:text-cyan-400" />
                   <span className="truncate text-slate-700 dark:text-slate-200">
                     {data.location}
@@ -223,7 +224,7 @@ export function AboutView() {
                 </div>
               )}
               {data.gender && (
-                <div className="flex items-center gap-2.5 rounded-xl border border-slate-200/80 bg-slate-50/80 p-3 text-sm dark:border-slate-800 dark:bg-slate-950/60">
+                <div className="flex min-w-0 items-center gap-2.5 rounded-xl border border-slate-200/80 bg-slate-50/80 p-3 text-sm dark:border-slate-800 dark:bg-slate-950/60">
                   <User className="h-4 w-4 shrink-0 text-indigo-600 dark:text-cyan-400" />
                   <span className="truncate text-slate-700 dark:text-slate-200">
                     {data.gender}
@@ -232,7 +233,7 @@ export function AboutView() {
               )}
             </div>
 
-            <div className="flex justify-center md:justify-start">
+            <div className="flex justify-center lg:justify-start">
               <SocialLinks links={data.socialLinks} />
             </div>
           </div>
