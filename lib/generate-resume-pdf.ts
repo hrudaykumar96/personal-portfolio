@@ -261,8 +261,7 @@ function buildPdfBytes(pages: PdfPage[]): Uint8Array<ArrayBuffer> {
 }
 
 export function generateResumePdf(
-  data: PortfolioData,
-  portfolioUrl?: string,
+  data: PortfolioData
 ): void {
   const pages: PdfPage[] = [{ commands: [], links: [] }];
 
@@ -450,7 +449,7 @@ const drawParagraph = (
   // --------------------------------------------------
 
   const displayName = data.name?.trim() || "Your Name";
-  const roleText = data.roles?.[0]?.trim() || "";
+  const roleText = data.headline?.trim() || "";
 
   drawText(displayName, MARGIN_X, PAGE_H - 65, 28, {
     font: "/F3",
