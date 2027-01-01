@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { Navbar } from "@/components/Navbar";
 import { ParticleBackground } from "@/components/ParticleBackground";
+import { PortfolioChatbot } from "@/components/PortfolioChatbot";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import "./globals.css";
 
@@ -59,6 +60,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <footer className="border-t border-slate-200/70 bg-white/60 py-4 text-center text-xs text-slate-500 backdrop-blur dark:border-slate-800/80 dark:bg-slate-950/60 dark:text-slate-400">
             © {new Date().getFullYear()} Personal Portfolio. All rights reserved.
           </footer>
+          <PortfolioChatbot />
         </ThemeProvider>
       </body>
     </html>

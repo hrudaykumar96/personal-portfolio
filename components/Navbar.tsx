@@ -64,6 +64,9 @@ export function Navbar() {
           <Link href="/about" className={navLinkClass("/about")}>
             About
           </Link>
+          <Link href="/contact" className={navLinkClass("/contact")}>
+            Contact
+          </Link>
 
           {isAdmin ? (
             <>
@@ -152,6 +155,13 @@ export function Navbar() {
               className={navLinkClass("/about")}
             >
               About
+            </Link>
+            <Link
+              href="/contact"
+              onClick={() => setMobileOpen(false)}
+              className={navLinkClass("/contact")}
+            >
+              Contact
             </Link>
             {isAdmin ? (
               <>
