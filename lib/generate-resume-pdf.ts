@@ -303,8 +303,8 @@ export function generateResumePdf(
   };
 
   const drawSectionHeading = (title: string) => {
-    ensureSpace(40);
-    y -= 10;
+    ensureSpace(46);
+    y -= 13;
     const barH = 20;
     const barBottom = y - barH;
     // Soft ice-blue strip + thick left blue accent bar
@@ -315,7 +315,30 @@ export function generateResumePdf(
       color: NAVY,
       charSpace: 0.5,
     });
-    y = barBottom - 13;
+    y = barBottom - 18;
+  };
+
+  const drawJustifiedLine = (
+    text: string,
+    x: number,
+    baselineY: number,
+    fontSize: number,
+    maxWidth: number,
+    color: Rgb
+  ) => {
+    const clean = safePdfText(text).trim();
+    const spaceCount = (clean.match(/ /g) || []).length;
+    const naturalW = estimateTextWidth(clean, fontSize, false);
+    const extraW = maxWidth - naturalW;
+    const wordSpace = spaceCount > 0 && extraW > 0 ? extraW / spaceCount : 0;
+    const [r, g, b] = color;
+    const escaped = escapePdfString(clean);
+    const twCmd = wordSpace > 0 ? `${wordSpace.toFixed(3)} Tw ` : "";
+
+    currentPage().commands.push(
+      `BT /F1 ${fontSize.toFixed(1)} Tf ${twCmd}${r.toFixed(3)} ${g.toFixed(3)} ${b.toFixed(3)} rg ` +
+        `1 0 0 1 ${x.toFixed(2)} ${baselineY.toFixed(2)} Tm (${escaped}) Tj ${wordSpace > 0 ? "0 Tw " : ""}ET`
+    );
   };
 
   // --- FULL-BLEED NAVY HEADER BANNER (matches reference HTML) ---
@@ -439,16 +462,21 @@ export function generateResumePdf(
 
   y = headerBottom - 10;
 
-  // --- PROFILE SUMMARY ---
+  // --- PROFILE SUMMARY (justified) ---
   const summaryText = (data.aboutMe || data.headline || "").trim();
   if (summaryText) {
     drawSectionHeading("Profile Summary");
     const lines = wrapText(summaryText, CONTENT_W, 9.5);
-    for (const line of lines) {
+    lines.forEach((line, idx) => {
       ensureSpace(14);
-      drawText(line, MARGIN_X, y, 9.5, { font: "/F1", color: BODY });
-      y -= 13.5;
-    }
+      const isLastLine = idx === lines.length - 1;
+      if (isLastLine) {
+        drawText(line, MARGIN_X, y, 9.5, { font: "/F1", color: BODY });
+      } else {
+        drawJustifiedLine(line, MARGIN_X, y, 9.5, CONTENT_W, BODY);
+      }
+      y -= 13.8;
+    });
   }
 
   // --- TECHNICAL SKILLS (4-column bulleted grid with #1767a8 bullets) ---
@@ -568,34 +596,67 @@ export function generateResumePdf(
     });
   }
 
-  // --- CERTIFICATIONS ("Issued:" before date, no underline/click color) ---
+  // --- CERTIFICATIONS (clean two-line layout with Issued date right-aligned) ---
   if (data.certifications.length > 0) {
     drawSectionHeading("Certifications");
     const certs = sortNewestFirst(data.certifications);
-    certs.forEach((cert) => {
-      ensureSpace(16);
-      const baseParts = [cert.title?.trim(), cert.issuer?.trim()]
-        .filter(Boolean)
-        .join(", ");
-      const dateText = cert.date?.trim();
-      const certText = dateText
-        ? `${baseParts} (Issued: ${dateText})`
-        : baseParts;
-      const credUrl = normalizeUrl(cert.credentialUrl ?? "");
-      const lines = wrapText(certText, CONTENT_W - 16, 9.3);
+    certs.forEach((cert, cIdx) => {
+      ensureSpace(30);
+      const title = cert.title?.trim() || "";
+      const dateText = cert.date?.trim() || "";
+      const issuedLabel = dateText ? `Issued: ${dateText}` : "";
+      const issuedW = issuedLabel
+        ? estimateTextWidth(issuedLabel, 9, false)
+        : 0;
+      const titleMaxW = CONTENT_W - issuedW - 12;
+      const titleLine =
+        wrapText(title, titleMaxW, 9.8, true)[0] ?? safePdfText(title);
 
-      lines.forEach((line, idx) => {
-        ensureSpace(13);
-        if (idx === 0) {
-          drawBulletDot(MARGIN_X + 4.5, y + 3, 1.55);
-        }
-        drawText(line, MARGIN_X + 13.5, y, 9.3, {
-          font: "/F1",
-          color: BODY,
-          linkUrl: idx === 0 && credUrl ? credUrl : undefined,
-        });
-        y -= 13;
+      drawText(titleLine, MARGIN_X, y, 9.8, {
+        font: "/F2",
+        color: NAVY,
       });
+      if (issuedLabel) {
+        drawText(issuedLabel, PAGE_W - MARGIN_X - issuedW, y, 9, {
+          font: "/F1",
+          color: MUTED,
+        });
+      }
+      y -= 12.8;
+
+      const issuer = cert.issuer?.trim() || "";
+      const credUrl = normalizeUrl(cert.credentialUrl ?? "");
+      if (issuer || credUrl) {
+        if (issuer) {
+          drawText(issuer, MARGIN_X, y, 9.1, {
+            font: "/F1",
+            color: BODY,
+          });
+        }
+        if (credUrl) {
+          const credLabel = "View Credential";
+          let credX = MARGIN_X;
+          if (issuer) {
+            const issuerW = estimateTextWidth(issuer, 9.1, false);
+            const sep = "  |  ";
+            drawText(sep, MARGIN_X + issuerW, y, 9.1, {
+              font: "/F1",
+              color: MUTED,
+            });
+            credX = MARGIN_X + issuerW + estimateTextWidth(sep, 9.1, false);
+          }
+          drawText(credLabel, credX, y, 9.1, {
+            font: "/F1",
+            color: BODY,
+            linkUrl: credUrl,
+          });
+        }
+        y -= 12.8;
+      }
+
+      if (cIdx < certs.length - 1) {
+        y -= 5;
+      }
     });
   }
 
