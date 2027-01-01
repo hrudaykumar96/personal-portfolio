@@ -521,7 +521,7 @@ const drawParagraph = (
     });
   }
 
-  const siteUrl = normalizeUrl(portfolioUrl ?? "");
+  const siteUrl = normalizeUrl(window.location.href ?? "");
 
   if (siteUrl) {
     contactItems.push({
