@@ -523,10 +523,11 @@ const drawParagraph = (
   const siteUrl = normalizeUrl(window.location.href ?? "");
 
   if (siteUrl) {
+    const pureUrl = new URL(siteUrl).origin;
     contactItems.push({
       label: "Portfolio",
-      value: displayShortUrl(siteUrl),
-      url: siteUrl,
+      value: displayShortUrl(pureUrl),
+      url: pureUrl,
     });
   }
 
